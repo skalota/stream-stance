@@ -1,0 +1,249 @@
+# Political prefilter terms. A chunk goes on to the LLM only if it contains at
+# least 2 DISTINCT terms from this list (see stance/lexicon.py).
+#
+# This is a recall-first filter: the LLM decides whether there is actually a
+# stance. It deliberately includes internet slang (including slurs), because
+# that is how political talk often shows up on stream.
+#
+# Pruned with data: on 6,145 scored chunks, terms seen 40+ times whose chunks
+# had a scoreable stance < 6% of the time (base rate 13.5%) were removed,
+# along with gaming slang. Removed examples: "woke" (matched "I woke up"),
+# "the storm", "wake up", "npc", "campaign", "primary", "ratio", "based".
+# Effect on the scored set: 44% fewer LLM calls, 87% of stance chunks kept.
+election
+vote
+voting
+democrat
+republican
+biden
+trump
+data center
+ai
+congress
+senate
+policy
+immigration
+abortion
+healthcare
+harris
+clinton
+taxes
+war
+iran
+inflation
+socialist
+epstein
+socialism
+capitalism
+fascist
+liberal
+conservative
+left wing
+reflecting pool
+right wing
+protest
+president
+gaza
+palestine
+israel
+cost of housing
+housing
+gas prices
+expensive
+rent
+minimum wage
+billionaire
+racism
+racist
+supreme court
+maga
+communism
+deportation
+genocide
+zionist
+progressive
+white house
+pentagon
+judiciary
+executive order
+federal reserve
+state department
+governor
+mayor
+legislature
+parliament
+attorney general
+fbi
+cia
+nsa
+ballot
+caucus
+gerrymandering
+electoral college
+swing state
+polling
+incumbent
+constituency
+voter fraud
+redistricting
+filibuster
+gun control
+second amendment
+border wall
+tariffs
+trade deal
+climate change
+green new deal
+medicare
+medicaid
+social security
+student loans
+national debt
+budget deficit
+sanctions
+foreign policy
+defense spending
+nato
+united nations
+mamdani
+democratic socialist
+dumbocrat
+dimocrat
+senator
+congressman
+congresswoman
+representative
+secretary of state
+vice president
+speaker of the house
+justice
+libertarian
+authoritarian
+totalitarian
+populism
+nationalism
+globalism
+anarchist
+extremist
+radical left
+radical right
+antifa
+blm
+black lives matter
+civil rights
+human rights
+first amendment
+constitutional
+impeachment
+indictment
+subpoena
+testimony
+china
+russia
+ukraine
+north korea
+taiwan
+middle east
+afghanistan
+syria
+putin
+zelensky
+xi jinping
+hormuz
+fake news
+mainstream media
+propaganda
+misinformation
+disinformation
+censorship
+cancel culture
+political correctness
+wealth inequality
+corporate tax
+wall street
+labor union
+working class
+middle class
+welfare
+entitlement
+israel first
+america first
+trans
+gay
+based
+cringe left
+cringe right
+sheeple
+deep state
+drain the swamp
+rino
+dinocrat
+libtard
+conservatard
+snowflake
+red pilled
+blue pilled
+black pilled
+cuck
+cuckservative
+kag
+let's go brandon
+based and redpilled
+own the libs
+stolen election
+rigged election
+qanon
+great awakening
+patriot
+sleepy joe
+genocide joe
+orange man
+diaper don
+trumpist
+trumpism
+eat the rich
+acab
+1312
+tankie
+libs of tiktok
+girlboss
+class traitor
+neoliberal
+corporatist
+settler colonialism
+late stage capitalism
+bootlicker
+landlord class
+performative activism
+clout activism
+ok groomer
+groomer
+pedo
+pedophile
+wokeism
+anti-woke
+gender ideology
+cultural marxism
+great replacement
+replacement theory
+chud
+incel
+femoid
+blackpilled
+moid
+zoomer politics
+boomer politics
+woke two point oh
+great reset
+new world order
+nwo
+false flag
+crisis actor
+scamdemic
+plandemic
+do your research
+venezuela
+economy
+fascism
+corruption
+corrupt

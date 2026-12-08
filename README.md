@@ -1,0 +1,151 @@
+# stream-stance
+
+Estimating Twitch streamers' political stance from their VOD transcripts with an LLM.
+
+The hard part is that a lot of streaming is *reaction content*. A streamer who
+plays a clip of a politician isn't expressing that politician's view. The
+model is asked to score **the streamer's own stance** (agreeing, mocking,
+endorsing) on four issue axes, and to say "no stance" when there isn't one.
+The pipeline then rolls those chunk-level judgments up into per-streamer
+profiles with honest uncertainty.
+
+![Estimated stance for 23 streamers](docs/profiles.png)
+
+## Results from the full run
+
+| | |
+|---|---|
+| Channels in the transcript site's sitemap | 594 (15,556 VODs) |
+| English-language channels | 306 (8,363 VODs, mid-2024 to mid-2026) |
+| Political chunks collected (≤ 50 per streamer) | 6,145 from 279 streamers |
+| Chunks where the model found a stance | 826 (13.4%) |
+| Streamers with 10+ stance chunks (reported above) | 23 |
+| Scoring cost | about $48 (≈ 0.8¢ per chunk) |
+
+Three openly political streamers are named as a sanity check; everyone else is anonymized.
+
+| Streamer | Stance chunks | Composite (95% interval) | Where the evidence came from |
+|---|---|---|---|
+| HasanAbi | 47 | **79.7** (76.7–82.6) | mostly foreign policy (37), social/cultural (14) |
+| Asmongold (zackrawrr) | 37 | **56.6** (49.5–63.7) | mostly social/cultural (27), economic (8) |
+| AgendaFreeTV | 23 | **26.0** (19.0–33.0) | foreign policy only (23) |
+
+The three land in clearly separated places, and their intervals don't overlap.
+The full table, with the other 20 anonymized, is in [results/profiles_public.csv](results/profiles_public.csv).
+
+## How it works
+
+```
+sitemap ──► manifest ──► transcripts ──► 45s chunks ──► word prefilter ──► LLM stance ──► profiles
+            + language    (cached)        + context      (≥ 2 distinct      (structured     (per chunk,
+            + est. date                                    political terms)   JSON)           then per streamer)
+```
+
+1. **Manifest** ([source.py](stance/source.py)): parse the transcript site's
+   sitemap into a list of VODs. Detect each streamer's language from a few KB of
+   one transcript, using an HTTP Range request so the whole file isn't downloaded.
+2. **Dates without scraping every page** ([dating.py](stance/dating.py)): the
+   sitemap has no dates. Twitch VOD IDs increase over time, so the pipeline
+   fetches real upload dates for 200 VODs spread across the ID range, then
+   interpolates the other ~15,000. A holdout check (fit on 80% of those 200,
+   measure on 20%) reports how many days off the estimate is.
+3. **Event-first sampling** ([pipeline.py](stance/pipeline.py)): most streamers
+   rarely talk politics, so for each streamer, VODs closest to big news days
+   (the July 2024 assassination attempt, the debates, Election Day, the
+   inauguration...) are fetched first, until 50 political chunks are found.
+4. **Chunk and prefilter** ([chunking.py](stance/chunking.py)): merge transcript
+   segments into ~45 second chunks, attach the neighbouring chunks as context,
+   and keep only chunks with 2+ *distinct* political terms.
+5. **Score** ([llm.py](stance/llm.py)): the model scores each chunk on four
+   axes (economic, social/cultural, immigration, foreign policy; 0 = right,
+   100 = left). Each axis gets a confidence and a quoted piece of evidence, or
+   null if there's no stance on that axis. Responses must match a JSON schema.
+   An optional cheap gate model can screen chunks first, and a pairwise mode
+   compares two chunks in both orders to cancel position bias.
+6. **Profile** ([profiles.py](stance/profiles.py)): confidence-weighted
+   composite per streamer, a 95% interval, per-axis means, a "not enough
+   evidence" flag, and a "heterodox" flag when the axes disagree so much that
+   one number would mislead.
+
+Every stage is resumable: results are saved as they go, and re-runs skip finished work.
+
+## What the data taught me
+
+**The model scores in steps, not on a 0–100 scale.** Six values (15, 25, 35,
+65, 75, 85) cover 90% of all axis scores. The "50 means moderate, not *can't
+tell*" rule worked (50 was used 4 times), but a 65 vs 75 difference is really
+one notch on a roughly 7-point scale. That is the case for the pairwise mode:
+LLMs are better at "which of these two is further left?" than at absolute
+numbers.
+
+![Score values used by the model](docs/score_values.png)
+
+**The word filter was matching "I woke up."** Joining the filter's matched
+terms to the model's verdicts showed which terms were noise: chunks that passed
+because of `woke` had a stance 5% of the time (it was mostly matching "I woke
+up"), `wake up` 1.7%, `npc` 1.8%, and `the storm`, `swamp`, `boomer` 0%,
+against a 13.5% overall rate. Dropping terms seen 40+ times with a stance rate under 6%, plus
+gaming slang like `campaign` and `primary` ("primary weapon"), would have cut
+**44% of LLM calls while keeping 87% of the chunks with a stance**. Caveat:
+that's measured on the same chunks used to choose the cuts, with the model's
+labels standing in for ground truth, and chunks the old filter rejected were
+never scored, so it can't show recall the filter never had.
+
+**A save step was quietly multiplying the data.** The original notebook saved
+its whole in-memory results table after each batch, and that table already
+held the earlier batches. The results table ended up with 25,395 rows for 6,145
+chunks, and the median streamer was counted 6 times over. That made sample sizes
+look 6x bigger and intervals look narrower: 71 streamers cleared a "10
+observations" bar, but only 24 really did. [store.py](stance/store.py) only
+appends rows whose key isn't saved yet, and a test re-saves a growing table to
+prove it.
+
+**Four scores from one chunk aren't four pieces of evidence.** If a chunk
+scores on several axes, those scores come from the same 45 seconds of speech.
+Profiles average them into one chunk lean first, then build the interval
+from the spread *across chunks*. A test checks that a chunk scored on four
+axes counts once.
+
+## Limits, said plainly
+
+- **No human gold set yet.** Face validity (the named streamers land where
+  you'd expect relative to each other) is not accuracy. The next step is a
+  hand-coded sample with inter-coder reliability (Krippendorff's α) and
+  model–human agreement.
+- **72% of axis scores are left of center.** That could be the population of
+  streamers who talk politics on stream, or a model lean. The data can't tell
+  them apart. Anchoring with pairwise comparisons against known positions would.
+- **Event-heavy sampling** shows how streamers react to big news, not their
+  everyday content.
+- **Transcripts are automatic speech recognition**, so sarcasm, chat
+  interaction and on-screen content are invisible.
+- **Some profiles rest on one axis** (AgendaFreeTV is foreign policy only).
+
+## Why only three names
+
+This is political profiling of real people, so the published results are
+limited on purpose. Only channels whose politics are their public brand are
+named. The other 20 are anonymized, the 138 streamers with no scoreable stance
+at all aren't listed, and no transcript text is redistributed. A score is a
+summary of what a model inferred from a sample of clips. It isn't a fact about
+a person, and it shouldn't be treated as one.
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+ant auth login              # or set ANTHROPIC_API_KEY
+python -m stance manifest
+python -m stance chunks --top 50
+python -m stance score --dry-run          # how many chunks, no API calls
+python -m stance score --limit 200
+python -m stance profile
+python -m pytest
+```
+
+Data lands in `data/` (git-ignored). The results above were produced with
+`claude-sonnet-4-5`. The code defaults to `claude-sonnet-5-5` for scoring and
+`claude-haiku-5-5` for the optional gate. A new model needs its own
+re-validation (the step pattern above is a property of the model), which is
+what [validate.py](stance/validate.py) is for. For a large run, the Message
+Batches API would halve the cost.

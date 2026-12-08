@@ -1,0 +1,8 @@
+anthropic>=2.0
+httpx
+lxml
+pandas>=2.2
+numpy
+pyarrow
+langdetect
+pytest
