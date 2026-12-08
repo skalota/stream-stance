@@ -22,16 +22,15 @@ profiles with honest uncertainty.
 | Streamers with 10+ stance chunks (reported above) | 23 |
 | Scoring cost | about $48 (≈ 0.8¢ per chunk) |
 
-Three openly political streamers are named as a sanity check; everyone else is anonymized.
+Two openly political streamers are named as a sanity check; everyone else is anonymized.
 
 | Streamer | Stance chunks | Composite (95% interval) | Where the evidence came from |
 |---|---|---|---|
 | HasanAbi | 47 | **79.7** (76.7–82.6) | mostly foreign policy (37), social/cultural (14) |
 | Asmongold (zackrawrr) | 37 | **56.6** (49.5–63.7) | mostly social/cultural (27), economic (8) |
-| AgendaFreeTV | 23 | **26.0** (19.0–33.0) | foreign policy only (23) |
 
-The three land in clearly separated places, and their intervals don't overlap.
-The full table, with the other 20 anonymized, is in [results/profiles_public.csv](results/profiles_public.csv).
+The two land in clearly separated places, and their intervals don't overlap.
+The full table, with the other 21 anonymized, is in [results/profiles_public.csv](results/profiles_public.csv).
 
 ## How it works
 
@@ -125,13 +124,13 @@ have cut **44% of LLM calls while keeping 87% of the chunks with a stance**
   everyday content.
 - **Transcripts are automatic speech recognition**, so sarcasm, chat
   interaction and on-screen content are invisible.
-- **Some profiles rest on one axis** (AgendaFreeTV is foreign policy only).
+- **Some profiles rest on one axis** (the lowest-scoring streamer's evidence is all foreign policy).
 
-## Why only three names
+## Why only two names
 
 This is political profiling of real people, so the published results are
 limited on purpose. Only channels whose politics are their public brand are
-named. The other 20 are anonymized, the 138 streamers with no scoreable stance
+named. The other 21 are anonymized, the 138 streamers with no scoreable stance
 at all aren't listed, and no transcript text is redistributed. A score is a
 summary of what a model inferred from a sample of clips. It isn't a fact about
 a person, and it shouldn't be treated as one.
