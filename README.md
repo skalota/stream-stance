@@ -71,6 +71,19 @@ Every stage is resumable: results are saved as they go, and re-runs skip finishe
 
 ## What the data taught me
 
+**One comment can pull in two directions.** Political views don't always line
+up on a single left-right line. A streamer can be pro-workers' rights and
+anti-immigration in the same breath. So the model scores every chunk on four
+separate axes (economic, social/cultural, immigration, foreign policy) and is
+told never to blend them. Profiles keep a score for each axis, and flag a
+streamer as "heterodox" when their axes disagree so much that one overall
+number would be misleading.
+
+That raised a counting problem: a 45-second clip that touches all four axes is
+still just one clip. The overall score counts it once, not four times, so a
+single wide-ranging rant can't make a streamer look more certain than the
+evidence supports. A test checks this.
+
 **Teaching the model what "50" means.** In early test runs, the model used 50
 as a stand-in for "I'm not sure," so a 50 could mean either "centrist" or "no
 idea." We rewrote the instructions: if there's no clear stance, leave the score
@@ -98,28 +111,6 @@ stance, like "woke," "npc" and "swamp." That improved list is what's in
 [political_terms.txt](stance/political_terms.txt). On our scored data it would
 have cut **44% of LLM calls while keeping 87% of the chunks with a stance**
 (measured on the same data we used to choose the cuts).
-
-**A save step was quietly multiplying the data.** The original notebook saved
-its whole in-memory results table after each batch, and that table already
-held the earlier batches. The results table ended up with 25,395 rows for 6,145
-chunks, and the median streamer was counted 6 times over. That made sample sizes
-look 6x bigger and intervals look narrower: 71 streamers cleared a "10
-observations" bar, but only 24 really did. [store.py](stance/store.py) only
-appends rows whose key isn't saved yet, and a test re-saves a growing table to
-prove it.
-
-**One comment can pull in two directions.** Political views don't always line
-up on a single left-right line. A streamer can be pro-workers' rights and
-anti-immigration in the same breath. So the model scores every chunk on four
-separate axes (economic, social/cultural, immigration, foreign policy) and is
-told never to blend them. Profiles keep a score for each axis, and flag a
-streamer as "heterodox" when their axes disagree so much that one overall
-number would be misleading.
-
-That raised a counting problem: a 45-second clip that touches all four axes is
-still just one clip. The overall score counts it once, not four times, so a
-single wide-ranging rant can't make a streamer look more certain than the
-evidence supports. A test checks this.
 
 ## Limits, said plainly
 
