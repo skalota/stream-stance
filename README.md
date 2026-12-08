@@ -82,16 +82,25 @@ instead of asking for a number, show the model two clips and ask which streamer
 is further left. LLMs tend to be more consistent at comparisons than at exact
 numbers.
 
-**The word filter was matching "I woke up."** Joining the filter's matched
-terms to the model's verdicts showed which terms were noise: chunks that passed
-because of `woke` had a stance 5% of the time (it was mostly matching "I woke
-up"), `wake up` 1.7%, `npc` 1.8%, and `the storm`, `swamp`, `boomer` 0%,
-against a 13.5% overall rate. Dropping terms seen 40+ times with a stance rate under 6%, plus
-gaming slang like `campaign` and `primary` ("primary weapon"), would have cut
-**44% of LLM calls while keeping 87% of the chunks with a stance**. Caveat:
-that's measured on the same chunks used to choose the cuts, with the model's
-labels standing in for ground truth, and chunks the old filter rejected were
-never scored, so it can't show recall the filter never had.
+**Gamers say "vote" a lot, and not about elections.** The word filter decides
+which chunks are worth paying the LLM to read, and its first version flagged
+far too much. Streamers say "vote" while picking the next map in a Call of
+Duty lobby, and "woke" as in "I just woke up." Words that looked like obvious
+political signals turned out not to be. So we kept refining the word list, and
+made the filter require **two different political words** in the same chunk
+before anything gets sent to the model. A map vote alone no longer gets
+through; "vote" next to "tariffs" or "Trump" does. Fewer junk chunks means less
+time, less money and cleaner results.
+
+After the full run, the model's verdicts showed how much noise was still left.
+Chunks that got through because of `woke` had a stance only 5% of the time,
+`wake up` 1.7%, `npc` 1.8%, and `the storm`, `swamp` and `boomer` 0%, against
+13.5% overall. Dropping words like these (seen 40+ times, with a stance rate
+under 6%), plus gaming slang like `campaign` and `primary` ("primary weapon"),
+would have cut **44% of LLM calls while keeping 87% of the chunks with a
+stance**. That's the list in [political_terms.txt](stance/political_terms.txt).
+Caveat: it's measured on the same chunks used to choose the cuts, with the
+model's labels standing in for ground truth.
 
 **A save step was quietly multiplying the data.** The original notebook saved
 its whole in-memory results table after each batch, and that table already
