@@ -92,15 +92,12 @@ before anything gets sent to the model. A map vote alone no longer gets
 through; "vote" next to "tariffs" or "Trump" does. Fewer junk chunks means less
 time, less money and cleaner results.
 
-After the full run, the model's verdicts showed how much noise was still left.
-Chunks that got through because of `woke` had a stance only 5% of the time,
-`wake up` 1.7%, `npc` 1.8%, and `the storm`, `swamp` and `boomer` 0%, against
-13.5% overall. Dropping words like these (seen 40+ times, with a stance rate
-under 6%), plus gaming slang like `campaign` and `primary` ("primary weapon"),
-would have cut **44% of LLM calls while keeping 87% of the chunks with a
-stance**. That's the list in [political_terms.txt](stance/political_terms.txt).
-Caveat: it's measured on the same chunks used to choose the cuts, with the
-model's labels standing in for ground truth.
+After finishing the analysis and generating scores, we used the results to
+improve the word list further, cutting words that almost never led to a real
+stance, like "woke," "npc" and "swamp." That improved list is what's in
+[political_terms.txt](stance/political_terms.txt). On our scored data it would
+have cut **44% of LLM calls while keeping 87% of the chunks with a stance**
+(measured on the same data we used to choose the cuts).
 
 **A save step was quietly multiplying the data.** The original notebook saved
 its whole in-memory results table after each batch, and that table already
