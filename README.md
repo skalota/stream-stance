@@ -71,14 +71,16 @@ Every stage is resumable: results are saved as they go, and re-runs skip finishe
 
 ## What the data taught me
 
-**The model scores in steps, not on a 0–100 scale.** Six values (15, 25, 35,
-65, 75, 85) cover 90% of all axis scores. The "50 means moderate, not *can't
-tell*" rule worked (50 was used 4 times), but a 65 vs 75 difference is really
-one notch on a roughly 7-point scale. That is the case for the pairwise mode:
-LLMs are better at "which of these two is further left?" than at absolute
+**Teaching the model what "50" means.** In early test runs, the model used 50
+as a stand-in for "I'm not sure," so a 50 could mean either "centrist" or "no
+idea." We rewrote the instructions: if there's no clear stance, leave the score
+blank, and save 50 for a genuinely moderate or centrist position. The prompt
+now says: *"50 means a genuinely moderate or balanced position… Never use 50
+to mean 'can't tell'."* It worked. In the full run, the model gave 50 only 4
+times out of 819 scores. A natural next step is the pipeline's pairwise mode:
+instead of asking for a number, show the model two clips and ask which streamer
+is further left. LLMs tend to be more consistent at comparisons than at exact
 numbers.
-
-![Score values used by the model](docs/score_values.png)
 
 **The word filter was matching "I woke up."** Joining the filter's matched
 terms to the model's verdicts showed which terms were noise: chunks that passed
@@ -146,6 +148,6 @@ python -m pytest
 Data lands in `data/` (git-ignored). The results above were produced with
 `claude-sonnet-4-5`. The code defaults to `claude-sonnet-5-5` for scoring and
 `claude-haiku-5-5` for the optional gate. A new model needs its own
-re-validation (the step pattern above is a property of the model), which is
+re-validation (how it uses the scale can change between models), which is
 what [validate.py](stance/validate.py) is for. For a large run, the Message
 Batches API would halve the cost.
